@@ -154,9 +154,7 @@ function M:peek(job)
 
 	repeat
 		local line, event = child:read_line()
-		if event == 1 then
-			-- stderr, skip
-		elseif event ~= 0 then
+		if event ~= 0 then
 			break
 		elseif skipped < job.skip then
 			skipped = skipped + 1
