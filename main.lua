@@ -142,7 +142,7 @@ function M:peek(job)
 		table.insert(args, ignore_glob)
 	end
 
-	local child, err = Command("eza"):arg(args):stdout(Command.PIPED):stderr(Command.PIPED):spawn()
+	local child, err = Command("eza"):arg(args):stdout(Command.PIPED):stderr(Command.NULL):spawn()
 	if not child then
 		return ya.preview_widget(job, ui.Text("eza: " .. (err or "spawn failed")):area(job.area))
 	end
@@ -154,9 +154,7 @@ function M:peek(job)
 
 	repeat
 		local line, event = child:read_line()
-		if event == 1 then
-			-- stderr, skip
-		elseif event ~= 0 then
+		if event ~= 0 then
 			break
 		elseif skipped < job.skip then
 			skipped = skipped + 1
@@ -167,6 +165,7 @@ function M:peek(job)
 	until line_count >= limit
 
 	child:start_kill()
+	child:wait()
 
 	-- tree mode outputs dir name as first line, so empty = 1 line; list mode empty = 0 lines
 	local empty_output = (is_tree and line_count <= 1) or (not is_tree and line_count == 0)
